@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Traduire une règle Sigma pour Wazuh : trois pièges vus en labo — Marie G.</title>
-<meta name="description" content="Labo purple team : pourquoi une règle ClickFix sonnait dans Hayabusa et jamais dans Wazuh. Antislashs doublés, règles natives qui captent l'événement, agent mal configuré, et deux erreurs de mesure.">
-<meta property="og:title" content="Traduire une règle Sigma pour Wazuh : trois pièges vus en labo">
-<meta property="og:description" content="Antislashs doublés, règles natives qui captent l'événement, agent mal configuré, et deux erreurs de mesure.">
+<title>Pourquoi ma règle Sigma ne sonnait pas dans Wazuh — Marie G.</title>
+<meta name="description" content="Labo purple team : une règle ClickFix qui sonnait dans Hayabusa et jamais dans Wazuh. Agent mal configuré, antislashs doublés, règle native qui passe devant, et un score de détection faux.">
+<meta property="og:title" content="Pourquoi ma règle Sigma ne sonnait pas dans Wazuh">
+<meta property="og:description" content="Agent mal configuré, antislashs doublés, règle native qui passe devant, et un score de détection faux.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://m4r1e-0x47.github.io/notes/labo-purple-sigma-wazuh.html">
 <meta property="og:locale" content="fr_FR">
@@ -57,41 +57,37 @@ footer{font-family:var(--mono);font-size:.72rem;color:var(--dim);margin-top:3rem
 <main class="wrap">
   <a class="back" href="../#notes">← Marie G. · notes</a>
 
-  <div class="meta">6 décembre 2026 · labo purple team · 7 min</div>
-  <h1>Traduire une règle Sigma pour Wazuh : trois pièges vus en labo</h1>
-  <p class="lead">Ma règle ClickFix sonnait dans Hayabusa à chaque passage, et jamais dans Wazuh. Il a fallu trois passages de la même campagne pour comprendre pourquoi. En chemin, deux erreurs de mesure gonflaient le score de détection.</p>
+  <div class="meta">6 décembre 2026 · labo purple team · 6 min</div>
+  <h1>Pourquoi ma règle Sigma ne sonnait pas dans Wazuh</h1>
+  <p class="lead">J'ai écrit une règle pour ClickFix. Hayabusa la déclenchait à chaque fois, Wazuh jamais. Il m'a fallu quatre passages de la même campagne pour tout comprendre. Au passage, je me suis rendu compte que mon premier score de détection était faux.</p>
 
   <h2><span class="n">00</span>Le labo</h2>
-  <p>Deux machines virtuelles, rien de payant :</p>
-  <ul>
-    <li><strong>victim</strong> : Windows 11 Enterprise en évaluation, Defender, Sysmon (configuration sysmon-modular), agent Wazuh, Atomic Red Team et Hayabusa ;</li>
-    <li><strong>blue</strong> : Wazuh manager 4.14, qui reçoit les journaux de victim.</li>
-  </ul>
-  <p>La campagne rejoue une chaîne d'infostealer en dix techniques : ClickFix (T1204.004), mshta, PowerShell encodé, certutil, <code>systeminfo</code>, clé Run, <code>schtasks</code>, désactivation de Defender, dump LSASS via comsvcs, effacement de journal. Chaque test reçoit un seul résultat : <strong>bloqué</strong> par Defender, <strong>alerté</strong> par Wazuh en temps réel, <strong>détecté après coup</strong> par les règles Sigma passées dans Hayabusa, <strong>journalisé sans alerte</strong>, ou <strong>invisible</strong>.</p>
-  <p>La règle testée vise ClickFix par la trace que laisse la boîte Exécuter : une valeur écrite sous <code>Explorer\RunMRU</code> (Sysmon, événement 13) qui contient un LOLBin. Elle reste visible même quand Defender tue le processus lancé.</p>
+  <p>Deux VM, rien de payant. <strong>victim</strong> est un Windows 11 en version d'évaluation, avec Defender, Sysmon (config sysmon-modular), l'agent Wazuh, Atomic Red Team et Hayabusa. <strong>blue</strong> fait tourner un Wazuh manager 4.14 qui reçoit les journaux.</p>
+  <p>La campagne rejoue une chaîne d'infostealer en dix étapes : ClickFix, mshta, PowerShell encodé, certutil, <code>systeminfo</code>, clé Run, <code>schtasks</code>, désactivation de Defender, dump de LSASS avec comsvcs, puis effacement d'un journal. Pour chaque test, je note s'il a été bloqué par Defender, alerté par Wazuh, vu seulement après coup par les règles Sigma (Hayabusa), ou pas vu du tout.</p>
+  <p>Ma règle ClickFix ne regarde pas la commande lancée mais la trace qu'elle laisse : la valeur écrite sous <code>Explorer\RunMRU</code> quand on colle quelque chose dans Win+R (Sysmon, événement 13). Cette trace reste même quand Defender tue le processus.</p>
 
   <h2><span class="n">01</span>L'agent n'envoyait pas Sysmon</h2>
-  <p>Au premier passage, Wazuh n'alertait que sur un test sur dix. En lisant les alertes reçues, je n'ai trouvé que des canaux <code>Security</code>, <code>System</code> et <code>Application</code>. Aucun événement Sysmon, PowerShell ni Defender n'arrivait sur blue.</p>
-  <p>Le script d'installation ajoutait les blocs <code>&lt;localfile&gt;</code> en remplaçant la balise <code>&lt;/ossec_config&gt;</code> en fin de fichier. Mais le <code>ossec.conf</code> de l'agent Windows ne se termine pas par cette balise : un commentaire la suit. Le remplacement ne trouvait rien, sans erreur. Il faut insérer avant la <strong>dernière</strong> occurrence de la balise, puis vérifier que chaque canal est bien présent.</p>
-<pre><code><span class="c">&lt;!-- à ajouter dans ossec.conf de l'agent --&gt;</span>
+  <p>Premier passage : Wazuh n'alerte que sur un test. En regardant ce qui arrivait sur blue, je n'avais que les journaux <code>Security</code>, <code>System</code> et <code>Application</code>. Rien de Sysmon, de PowerShell ni de Defender.</p>
+  <p>Mon script ajoutait les blocs <code>&lt;localfile&gt;</code> juste avant <code>&lt;/ossec_config&gt;</code>, en fin de fichier. Sauf que le <code>ossec.conf</code> de l'agent Windows finit par un commentaire, après la balise. Le remplacement ne trouvait rien et ne disait rien. Il fallait insérer avant la dernière balise de fin, puis vérifier que les canaux sont bien là.</p>
+<pre><code><span class="c">&lt;!-- dans ossec.conf de l'agent --&gt;</span>
 &lt;localfile&gt;
   &lt;location&gt;Microsoft-Windows-Sysmon/Operational&lt;/location&gt;
   &lt;log_format&gt;eventchannel&lt;/log_format&gt;
 &lt;/localfile&gt;</code></pre>
-  <div class="box"><p><strong>À retenir :</strong> avant de mesurer une couverture, vérifier quels canaux arrivent vraiment au SIEM. Une détection absente est souvent un journal absent.</p></div>
+  <p>Depuis, avant de compter quoi que ce soit, je regarde quels journaux arrivent vraiment au SIEM.</p>
 
   <h2><span class="n">02</span>Les antislashs doublés</h2>
-  <p>Agent corrigé, Wazuh passe à 8 tests sur 10 au deuxième passage. Ma règle ClickFix, elle, ne sonne toujours pas, alors qu'Hayabusa la déclenche sur les mêmes journaux. J'avais traduit le chemin de registre comme dans Sigma, avec un antislash par séparateur :</p>
+  <p>Deuxième passage, agent corrigé : Wazuh alerte sur 8 tests sur 10. Mais toujours pas ma règle ClickFix. J'avais recopié le chemin comme dans la règle Sigma :</p>
 <pre><code><span class="c">&lt;!-- ne sonne jamais --&gt;</span>
 &lt;field name="win.eventdata.targetObject" type="pcre2"&gt;(?i)\\Explorer\\RunMRU\\&lt;/field&gt;</code></pre>
-  <p>Dans les champs <code>win.eventdata.*</code>, Wazuh garde les antislashs échappés : un chemin <code>...\Explorer\RunMRU\a</code> arrive sous la forme <code>...\\Explorer\\RunMRU\\a</code>. Les règles officielles en tiennent compte, par exemple dans <code>0860-sysmon_id_13.xml</code> (<code>SOFTWARE\\\\MICROSOFT\\\\...</code>). Il faut donc doubler chaque séparateur dans la regex :</p>
+  <p>Or Wazuh garde les antislashs échappés dans les champs <code>win.eventdata.*</code>. Un chemin <code>...\Explorer\RunMRU\a</code> arrive sous la forme <code>...\\Explorer\\RunMRU\\a</code>. Les règles officielles le font bien, par exemple dans <code>0860-sysmon_id_13.xml</code>. Il faut doubler chaque séparateur :</p>
 <pre><code><span class="c">&lt;!-- sonne au niveau 12 au passage 3 --&gt;</span>
 &lt;field name="win.eventdata.targetObject" type="pcre2"&gt;(?i)\\\\Explorer\\\\RunMRU\\\\(?!MRUList)&lt;/field&gt;</code></pre>
-  <div class="box"><p><strong>À retenir :</strong> pour écrire une regex de chemin Windows dans Wazuh, partir d'une règle officielle qui vise le même champ, pas de la règle Sigma.</p></div>
+  <p>Pour une regex de chemin Windows dans Wazuh, je pars maintenant d'une règle officielle sur le même champ, pas de la règle Sigma.</p>
 
   <h2><span class="n">03</span>La règle native qui passe devant</h2>
-  <p>Restaient deux trous en temps réel : <code>systeminfo</code> (T1082) et <code>schtasks /create</code> (T1053.005). Dans les alertes, l'événement Sysmon de <code>systeminfo</code> était bien là, mais classé par la règle native <strong>92032</strong> « Suspicious Windows cmd shell execution », au niveau 3, donc sous le seuil d'alerte.</p>
-  <p>Dans Wazuh, un événement descend dans l'arbre des règles et s'arrête dans la première règle fille qui correspond. Une règle custom déclarée fille de la règle Sysmon de base (61603 pour l'événement 1) n'est jamais évaluée si une règle native sœur, chargée avant elle, a déjà pris l'événement. 92032 se déclenche dès que le parent est <code>cmd.exe /c</code>, ce qui est le cas de la plupart des tests Atomic. La parade, que Wazuh applique lui-même dans 92032 (<code>&lt;if_sid&gt;92031, 61603&lt;/if_sid&gt;</code>), consiste à déclarer plusieurs parents :</p>
+  <p>Restaient <code>systeminfo</code> (T1082) et <code>schtasks /create</code> (T1053.005), vus seulement après coup. Pour <code>systeminfo</code>, l'événement Sysmon était bien arrivé, mais rangé par la règle native <strong>92032</strong> (« Suspicious Windows cmd shell execution »), au niveau 3, donc sans alerte.</p>
+  <p>Wazuh fait descendre l'événement dans l'arbre des règles et s'arrête à la première fille qui correspond. Si ma règle est fille de la règle Sysmon de base (61603) et qu'une règle native sœur, chargée avant, prend l'événement, la mienne n'est jamais lue. 92032 prend tout ce qui est lancé par <code>cmd.exe /c</code>, c'est-à-dire la plupart des tests Atomic. La solution, que Wazuh utilise d'ailleurs pour 92032 elle-même : déclarer plusieurs parents.</p>
 <pre><code>&lt;rule id="100110" level="7"&gt;
   &lt;if_sid&gt;61603, 92032&lt;/if_sid&gt;
   &lt;field name="win.eventdata.image" type="pcre2"&gt;(?i)\\\\systeminfo\.exe$&lt;/field&gt;
@@ -99,34 +95,27 @@ footer{font-family:var(--mono);font-size:.72rem;color:var(--dim);margin-top:3rem
   &lt;description&gt;Découverte système : systeminfo lancé par $(win.eventdata.parentImage)&lt;/description&gt;
   &lt;mitre&gt;&lt;id&gt;T1082&lt;/id&gt;&lt;/mitre&gt;
 &lt;/rule&gt;</code></pre>
-  <div class="box"><p><strong>À retenir :</strong> avant d'écrire une règle Wazuh, chercher dans les alertes quelle règle native classe déjà l'événement, même à un niveau bas, et l'ajouter aux parents.</p></div>
+  <p>Avant d'écrire une règle Wazuh, je cherche maintenant dans les alertes quelle règle native range déjà l'événement, même à un niveau bas.</p>
 
-  <h2><span class="n">04</span>Deux erreurs de mesure</h2>
-  <p>Le premier score affiché était faux, et dans le mauvais sens : trop flatteur.</p>
+  <h2><span class="n">04</span>Mon score était faux</h2>
+  <p>Le premier score que j'ai calculé était trop beau, pour deux raisons.</p>
   <ul>
-    <li><strong>Le pilotage du labo comptait comme une détection.</strong> Chaque test est lancé par WinRM. Wazuh voyait la connexion (règle 92652, « possible pass-the-hash », niveau 6), et ma notation l'attribuait au test en cours. Sept tests sur dix avaient une « alerte » qui venait de là. Désormais, une alerte ne compte que si elle porte la trace du test (sa commande, sa clé de registre), et les ouvertures de session sont écartées.</li>
-    <li><strong>Les horloges dérivent.</strong> L'horloge de blue retardait d'environ 8 secondes sur celle de victim, et une alerte semblait précéder l'attaque. La fenêtre de chaque test se calcule maintenant sur l'heure de l'événement côté victim (<code>systemTime</code>), pas sur l'heure de réception par le manager.</li>
+    <li><strong>Le pilotage du labo comptait comme une détection.</strong> Je lance les tests par WinRM. Wazuh voyait la connexion (règle 92652, « possible pass-the-hash », niveau 6), et ma notation l'attribuait au test en cours. Sept tests sur dix avaient une « alerte » qui venait de là. Maintenant, une alerte ne compte que si elle contient la trace du test (sa commande, sa clé de registre), et j'écarte les ouvertures de session.</li>
+    <li><strong>Les horloges dérivent.</strong> Celle de blue retardait d'environ 8 secondes sur victim, et une alerte semblait arriver avant l'attaque. Je découpe maintenant les tests sur l'heure de l'événement côté victim (<code>systemTime</code>), pas sur l'heure de réception.</li>
   </ul>
 
   <h2><span class="n">05</span>Résultats</h2>
   <div class="tw"><table>
-    <thead><tr><th>Couche de défense</th><th>Passage 1</th><th>Passage 2</th><th>Passage 3</th></tr></thead>
+    <thead><tr><th>Couche de défense</th><th>Passage 1</th><th>Passage 2</th><th>Passage 3</th><th>Passage 4</th></tr></thead>
     <tbody>
-      <tr><td>Defender (bloqué)</td><td class="num">4 / 10</td><td class="num">4 / 10</td><td class="num">4 / 10</td></tr>
-      <tr><td>Wazuh, alerte temps réel (niveau 5 et plus)</td><td class="num">1 / 10</td><td class="num">8 / 10</td><td class="num">8 / 10</td></tr>
-      <tr><td>Règles SigmaHQ via Hayabusa, après coup</td><td class="num">10 / 10</td><td class="num">10 / 10</td><td class="num">10 / 10</td></tr>
-      <tr><td>Règle ClickFix RunMRU dans Hayabusa</td><td class="num ok">oui</td><td class="num ok">oui</td><td class="num ok">oui</td></tr>
-      <tr><td>Règle ClickFix RunMRU dans Wazuh</td><td class="num bad">non</td><td class="num bad">non</td><td class="num ok">oui</td></tr>
+      <tr><td>Defender (bloqué)</td><td class="num">4 / 10</td><td class="num">4 / 10</td><td class="num">4 / 10</td><td class="num">4 / 10</td></tr>
+      <tr><td>Wazuh, alerte temps réel</td><td class="num">1 / 10</td><td class="num">8 / 10</td><td class="num">8 / 10</td><td class="num ok">10 / 10</td></tr>
+      <tr><td>Règles SigmaHQ via Hayabusa, après coup</td><td class="num">10 / 10</td><td class="num">10 / 10</td><td class="num">10 / 10</td><td class="num">10 / 10</td></tr>
+      <tr><td>Mes règles dans Wazuh</td><td class="num bad">0 / 1</td><td class="num bad">0 / 1</td><td class="num ok">1 / 1</td><td class="num ok">3 / 3</td></tr>
     </tbody>
   </table></div>
-  <p>Aucun test n'échappe à toutes les couches. Mais deux techniques n'étaient vues qu'après coup, ce qui laisse à un attaquant le temps de finir. Les règles 100110 (<code>systeminfo</code>) et 100111 (<code>schtasks /create</code>) sont écrites et attendent le prochain passage.</p>
-
-  <h2><span class="n">06</span>Ce que j'en retiens</h2>
-  <ul>
-    <li>Une règle Sigma validée ne dit rien de sa traduction : il faut la rejouer dans chaque outil cible.</li>
-    <li>Garder une détection hors ligne (Hayabusa) à côté du SIEM permet de distinguer « la règle est fausse » de « le journal n'est pas arrivé ».</li>
-    <li>Un score de couverture se vérifie alerte par alerte : sinon, on mesure aussi son propre outillage.</li>
-  </ul>
+  <p>Au quatrième passage, Wazuh alerte sur les dix tests, en trois secondes en moyenne. Defender, lui, n'en bloque toujours que quatre : sans les alertes, six techniques passeraient.</p>
+  <p>Ce qui me reste de tout ça : une règle Sigma qui marche ne dit rien de sa traduction, il faut la rejouer dans chaque outil. Garder Hayabusa à côté du SIEM m'a permis de savoir si c'était la règle ou le journal qui manquait. Et un score de couverture se vérifie alerte par alerte, sinon on mesure aussi son propre outillage.</p>
 
   <footer>© 2026 Marie G. · <a href="../">retour à l'accueil</a></footer>
 </main>
