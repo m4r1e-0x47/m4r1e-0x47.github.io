@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Marie G. — Team Leader SOC · Détection, réponse à incident &amp; vulnérabilités</title>
-<meta name="description" content="Marie G., Team Leader SOC dans un MSSP : détection, réponse à incident, gestion des vulnérabilités et purple team. Élève-ingénieure cybersécurité au CNAM.">
+<title>Marie G. — Team Leader SOC · Détection, réponse à incident &amp; purple team</title>
+<meta name="description" content="Marie G., Team Leader SOC dans un MSSP : détection, réponse à incident, detection engineering et purple team. Élève-ingénieure cybersécurité au CNAM.">
 <meta property="og:title" content="Marie G. — Team Leader SOC · Cybersécurité">
-<meta property="og:description" content="Détection, réponse à incident, gestion des vulnérabilités et purple team.">
+<meta property="og:description" content="Détection, réponse à incident, detection engineering et purple team.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://m4r1e-0x47.github.io/">
 <meta property="og:locale" content="fr_FR">
@@ -132,6 +132,15 @@ section{padding:1rem 0 4.2rem;scroll-margin-top:2rem}
 .plink:focus-visible{outline:none}.proj:has(.plink:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
 .more{font-family:var(--mono);font-size:.72rem;color:var(--accent);margin-top:.9rem}
 
+/* notes */
+.notes{display:flex;flex-direction:column;gap:1rem}
+.note{position:relative;border:1px solid var(--line);border-radius:14px;padding:1.3rem 1.4rem;background:rgba(11,17,32,.65);transition:border-color .25s,transform .25s}
+.note:hover{border-color:var(--line2);transform:translateY(-2px)}
+.note:has(.plink:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.nd{font-family:var(--mono);font-size:.72rem;color:var(--dim);margin-bottom:.4rem}
+.note h3{font-size:1.02rem;font-weight:600;margin-bottom:.45rem;letter-spacing:-.01em}
+.note p{color:var(--muted);font-size:.9rem}
+
 /* skills */
 .sk-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}
 .sk{border:1px solid var(--line);border-radius:14px;padding:1.2rem 1.3rem;background:rgba(11,17,32,.65)}
@@ -195,16 +204,17 @@ a:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offse
 <aside class="side">
   <div class="avatar" aria-hidden="true">MG</div>
   <div class="name">Marie G.</div>
-  <div class="role">Team Leader SOC<br>Détection · IR · VOC</div>
+  <div class="role">Team Leader SOC<br>Détection · IR · Purple team</div>
   <div class="loc">Toulouse</div>
   
   <nav aria-label="Sections"><ul class="nav">
     <li><a href="#about"><span>01</span>À propos</a></li>
     <li><a href="#experience"><span>02</span>Expérience</a></li>
     <li><a href="#projets"><span>03</span>Projets</a></li>
-    <li><a href="#competences"><span>04</span>Compétences</a></li>
-    <li><a href="#formation"><span>05</span>Formation</a></li>
-    <li><a href="#contact"><span>06</span>Contact</a></li>
+    <li><a href="#notes"><span>04</span>Notes</a></li>
+    <li><a href="#competences"><span>05</span>Compétences</a></li>
+    <li><a href="#formation"><span>06</span>Formation</a></li>
+    <li><a href="#contact"><span>07</span>Contact</a></li>
   </ul></nav>
 
     <div class="links">
@@ -224,7 +234,7 @@ a:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offse
   <!-- 01 ABOUT -->
   <section id="about" class="hero">
     <div class="hero-kicker">whoami</div>
-    <h1>Team Leader SOC, <em>côté détection, réponse à incident et vulnérabilités.</em></h1>
+    <h1>Team Leader SOC, <em>côté détection, réponse à incident et purple team.</em></h1>
     <p>Je dirige l'équipe <strong>SOC</strong> d'un MSSP, Exaprobe, où je suis arrivée en 2023 comme analyste N2-N3. Nous suivons une trentaine de comptes <strong>MDR/XDR</strong> sur six EDR différents, orchestrés par <strong>Cortex XSOAR</strong>. J'écris des règles de détection à partir d'incidents réels, je pilote la réponse à incident et je forme les analystes N1.</p>
     <p>J'ai commencé dans la <strong>Marine nationale</strong> : 9 ans sur des systèmes classifiés OTAN, dont des missions longues à la tête d'une équipe SIC. J'ai ensuite passé 3 ans et demi sur le programme spatial <strong>Galileo</strong> chez Capgemini, après des postes en infrastructure et en IAM.</p>
     <p>Je prépare un <strong>titre d'ingénieur en cybersécurité au CNAM</strong> (soutenance en 2027), avec un mémoire sur un centre opérationnel VOC-CERT. En parallèle, je monte un <strong>labo purple team</strong> pour mesurer ce que la détection voit vraiment, et je travaille sur la sécurité des systèmes spatiaux.</p>
@@ -314,9 +324,10 @@ a:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offse
       </article>
       <article class="proj feat reveal">
         <div class="pk">Purple team · detection engineering</div>
-        <h3>Labo purple team</h3>
-        <p>Un labo gratuit de deux machines virtuelles : un poste Windows 11 qui joue les attaques (Atomic Red Team) et une défense Wazuh qui reçoit Sysmon, PowerShell et Defender. Chaque test est noté : bloqué, alerté, vu après coup par les règles Sigma, ou invisible. Sur une chaîne ClickFix vers vol d'identifiants (10 techniques), les corrections d'agent et de règles ont fait passer les alertes temps réel de 1 à 8 tests sur 10.</p>
+        <h3><a class="plink" href="notes/labo-purple-sigma-wazuh.html">Labo purple team</a></h3>
+        <p>Un labo gratuit de deux machines virtuelles : un poste Windows 11 qui joue les attaques (Atomic Red Team) et une défense Wazuh qui reçoit Sysmon, PowerShell et Defender. Chaque test est noté : bloqué, alerté, vu après coup par les règles Sigma, ou invisible. Sur une chaîne ClickFix vers vol d'identifiants (10 techniques), trois passages successifs ont fait passer les alertes temps réel de 1 à 8 tests sur 10, et ma règle ClickFix (clé RunMRU) sonne désormais dans Wazuh. Les deux trous restants, découverte système et tâche planifiée, ont leur règle.</p>
         <div class="tags"><span class="tag hl">Atomic Red Team</span><span class="tag hl">Sigma</span><span class="tag">Wazuh</span><span class="tag">Sysmon</span><span class="tag">Hayabusa</span><span class="tag">Vagrant</span></div>
+        <div class="more">Lire la note de labo →</div>
       </article>
       <article class="proj reveal">
         <div class="pk">Threat intel</div>
@@ -345,9 +356,22 @@ a:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offse
     </div>
   </section>
 
-  <!-- 04 SKILLS -->
+  <!-- 04 NOTES -->
+  <section id="notes">
+    <div class="sh"><span class="n">04</span><h2>Notes</h2><span class="l"></span></div>
+    <div class="notes">
+      <article class="note reveal">
+        <div class="nd">2026-12-06 · labo purple</div>
+        <h3><a class="plink" href="notes/labo-purple-sigma-wazuh.html">Traduire une règle Sigma pour Wazuh : trois pièges vus en labo</a></h3>
+        <p>Une règle ClickFix qui sonnait dans Hayabusa et jamais dans Wazuh. Les antislashs doublés, les règles natives qui captent l'événement avant la vôtre, et un agent qui n'envoyait pas Sysmon. Plus deux erreurs de mesure qui faussent un score de détection.</p>
+        <div class="tags"><span class="tag hl">Sigma</span><span class="tag">Wazuh</span><span class="tag">Sysmon</span><span class="tag">T1204.004</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 05 SKILLS -->
   <section id="competences">
-    <div class="sh"><span class="n">04</span><h2>Compétences</h2><span class="l"></span></div>
+    <div class="sh"><span class="n">05</span><h2>Compétences</h2><span class="l"></span></div>
     <div class="sk-grid">
       <div class="sk reveal"><h3>detection_response</h3><div class="tags"><span class="tag hl">EDR / XDR multi-éditeurs</span><span class="tag">Cortex XSOAR</span><span class="tag">MITRE ATT&amp;CK</span><span class="tag">Threat hunting (LogScale, XQL)</span><span class="tag">Custom IOA / BIOC</span><span class="tag">Analyse de malwares</span></div></div>
       <div class="sk reveal"><h3>detection_engineering</h3><div class="tags"><span class="tag hl">Sigma</span><span class="tag">Atomic Red Team</span><span class="tag">Wazuh</span><span class="tag">Sysmon</span><span class="tag">Hayabusa</span><span class="tag">Purple teaming</span></div></div>
@@ -360,9 +384,9 @@ a:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offse
     </div>
   </section>
 
-  <!-- 05 EDUCATION -->
+  <!-- 06 EDUCATION -->
   <section id="formation">
-    <div class="sh"><span class="n">05</span><h2>Formation &amp; engagements</h2><span class="l"></span></div>
+    <div class="sh"><span class="n">06</span><h2>Formation &amp; engagements</h2><span class="l"></span></div>
     <div class="edu reveal"><div class="ed">En cours — 2027</div><div><div class="et">Titre d’ingénieur informatique, parcours cybersécurité</div><div class="es">IPST CNAM Toulouse</div><div class="en">Mémoire : conception d'un centre opérationnel VOC-CERT.</div></div></div>
     <div class="edu reveal"><div class="ed">2021</div><div><div class="et">Licence Informatique</div><div class="es">IPST CNAM Toulouse</div></div></div>
     <div class="edu reveal"><div class="ed">2015</div><div><div class="et">BTS SIO, option SISR</div><div class="es">Rectorat de Toulouse</div></div></div>
@@ -373,9 +397,9 @@ a:focus-visible,.btn:focus-visible{outline:2px solid var(--accent);outline-offse
     </div>
   </section>
 
-  <!-- 06 CONTACT -->
+  <!-- 07 CONTACT -->
   <section id="contact">
-    <div class="sh"><span class="n">06</span><h2>Contact</h2><span class="l"></span></div>
+    <div class="sh"><span class="n">07</span><h2>Contact</h2><span class="l"></span></div>
     <div class="contact reveal">
       <p>Pour une question, une opportunité ou simplement échanger sur le SOC, le purple teaming ou la cybersécurité spatiale, vous pouvez m'écrire.</p>
       <a class="btn js-mail" href="#contact">M'écrire</a>
@@ -410,8 +434,9 @@ document.querySelectorAll('.js-mail').forEach(a=>{a.href='mai'+'lto:'+u+'@'+d})}
     }
     P.forEach(p=>{p.b+=.02;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fillStyle=`rgba(${p.c},${.3+.2*Math.sin(p.b)})`;x.fill();
       if(!reduce){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1}});
-    if(!reduce)requestAnimationFrame(draw);
+    if(!reduce&&!document.hidden)requestAnimationFrame(draw);
   }
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!reduce)requestAnimationFrame(draw)});
   size();init();draw();
   addEventListener('resize',()=>{size();init();if(reduce)draw()});
 })();
